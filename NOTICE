@@ -1,0 +1,8 @@
+ics2-ens-xml-gate
+Copyright 2026 Serhii Kupriienko
+
+This product includes software developed for EU Customs ICS2 Release 3
+Entry Summary Declaration (ENS) pre-flight validation.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE) for the open-source core,
+with optional Commercial License terms (see LICENSE-COMMERCIAL.md) for enterprise deployments.
