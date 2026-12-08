@@ -7,7 +7,7 @@ import hmac
 
 from conftest import VALID_ENS_XML
 
-from ics2_ens_xml_gate import (
+from ics2_gate import (
     Ics2EnsValidator,
     check_goods_description,
     check_license,

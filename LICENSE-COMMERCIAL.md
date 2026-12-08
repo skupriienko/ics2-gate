@@ -1,6 +1,6 @@
 # Commercial License & Community Grant (`LICENSE-COMMERCIAL.md`)
 
-**Copyright (c) 2026 Serhii Kupriienko (`ics2-ens-xml-gate`). All rights reserved.**
+**Copyright (c) 2026 Serhii Kupriienko (`ics2-gate`). All rights reserved.**
 
 This repository operates under an **Open-Core Dual-Contour Model** combining an open-source core (**`Apache-2.0`**, [`LICENSE`](LICENSE)) with a commercial **Enterprise RegTech License** for organizations with >= 200 employees or high-volume automated customs pre-flight pipelines.
 

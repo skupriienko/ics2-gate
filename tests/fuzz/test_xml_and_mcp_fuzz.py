@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import random
 
-from ics2_ens_xml_gate import Ics2EnsValidator, validate_eori, validate_hs6
-from ics2_ens_xml_gate.mcp_server import MAX_MESSAGE_BYTES, handle_raw_line
+from ics2_gate import Ics2EnsValidator, validate_eori, validate_hs6
+from ics2_gate.mcp_server import MAX_MESSAGE_BYTES, handle_raw_line
 
 
 def test_fuzz_xml_bytes_never_raises() -> None:

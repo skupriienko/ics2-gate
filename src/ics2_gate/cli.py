@@ -1,4 +1,4 @@
-"""CLI entrypoint for ics2-ens-xml-gate."""
+"""CLI entrypoint for ics2-gate."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from .models import ICS2_RULES, ValidationReport
 from .stopwords import check_goods_description
 from .validator import Ics2EnsValidator
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 _SELFTEST_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ENS>
@@ -85,7 +85,7 @@ def _print_report(report: ValidationReport, *, as_json: bool) -> int:
 def main(argv: list[str] | None = None) -> int:
     """Run the ICS2 Release 3 ENS Gate CLI."""
     parser = argparse.ArgumentParser(
-        prog="ics2-ens-xml-gate",
+        prog="ics2-gate",
         description="EU Customs ICS2 Release 3 ENS XML, EORI, HS6 & Stop-Words Gate",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -168,11 +168,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "version":
         lic = check_license()
-        payload = {"name": "ics2-ens-xml-gate", "version": VERSION, "license": lic.to_dict()}
+        payload = {"name": "ics2-gate", "version": VERSION, "license": lic.to_dict()}
         if args.json:
             print(json.dumps(payload, indent=2))
         else:
-            print(f"ics2-ens-xml-gate {VERSION} ({lic.tier})")
+            print(f"ics2-gate {VERSION} ({lic.tier})")
         return 0
 
     return 1

@@ -8,8 +8,8 @@ from pathlib import Path
 
 from conftest import VALID_ENS_XML
 
-from ics2_ens_xml_gate.cli import main as cli_main
-from ics2_ens_xml_gate.mcp_server import MCP_PROTOCOL_VERSION, serve_stdio
+from ics2_gate.cli import main as cli_main
+from ics2_gate.mcp_server import MCP_PROTOCOL_VERSION, serve_stdio
 
 
 def test_cli_end_to_end(tmp_path: Path, capsys: object) -> None:

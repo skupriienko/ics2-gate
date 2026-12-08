@@ -15,7 +15,7 @@ from .validator import Ics2EnsValidator
 
 MCP_PROTOCOL_VERSION = "2026-07-28"
 MAX_MESSAGE_BYTES = 4 * 1024 * 1024  # 4 MiB stdio frame guard
-SERVER_NAME = "ics2-ens-xml-gate"
+SERVER_NAME = "ics2-gate"
 SERVER_VERSION = "1.0.0"
 
 _TOOLS: list[dict[str, Any]] = [
@@ -251,7 +251,7 @@ def serve_stdio(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None) -
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entrypoint for ics2-ens-xml-gate-mcp."""
+    """Entrypoint for ics2-gate-mcp."""
     _ = argv
     return serve_stdio()
 

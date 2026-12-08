@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ics2-ens-xml-gate"
-version = "1.0.0"
-description = "Zero-dependency EU Customs ICS2 Release 3 Entry Summary Declaration (ENS) XML, EORI, 6-Digit HS Code & Stop-Words/Consignee Gate"
+name = "ics2-gate"
+version = "1.0.1"
+description = "Prevent EU ICS2 Release 3 customs holds before cargo loads. Validates ENS XML, EU EORI identifiers, 6-digit WCO HS codes, consignee completeness, and prohibited stop-word descriptions."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -50,19 +50,19 @@ dev = [
 ]
 
 [project.scripts]
-ics2-ens-xml-gate = "ics2_ens_xml_gate.cli:main"
-ics2-ens-xml-gate-mcp = "ics2_ens_xml_gate.mcp_server:main"
+ics2-gate = "ics2_gate.cli:main"
+ics2-gate-mcp = "ics2_gate.mcp_server:main"
 
 [project.urls]
-Homepage = "https://github.com/skupriienko/ics2-ens-xml-gate"
-Repository = "https://github.com/skupriienko/ics2-ens-xml-gate.git"
-Issues = "https://github.com/skupriienko/ics2-ens-xml-gate/issues"
+Homepage = "https://github.com/skupriienko/ics2-gate"
+Repository = "https://github.com/skupriienko/ics2-gate.git"
+Issues = "https://github.com/skupriienko/ics2-gate/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-ics2_ens_xml_gate = ["py.typed"]
+ics2_gate = ["py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
@@ -85,3 +85,7 @@ python_version = "3.11"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
+
+[tool.mutmut]
+paths_to_mutate = ["src/ics2_gate"]
+tests_dir = ["tests"]

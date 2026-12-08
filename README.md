@@ -1,36 +1,47 @@
-# EU Customs ICS2 Release 3 ENS XML Gate (`ics2-ens-xml-gate`)
+# `ics2-gate`
 
-[![OSS License](https://img.shields.io/static/v1?label=OSS%20License&message=Apache-2.0&color=blue)](LICENSE)
-[![Commercial License](https://img.shields.io/static/v1?label=Commercial&message=Enterprise&color=purple)](LICENSE-COMMERCIAL.md)
-[![Python](https://img.shields.io/static/v1?label=Python&message=3.11%2B&color=blue)](pyproject.toml)
+![Version](https://img.shields.io/badge/version-1.0.1-blue)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 
-Zero-dependency pre-flight validator for **EU Customs ICS2 Release 3** Entry Summary Declaration (**ENS**) XML filings, **EORI** format, **6-digit HS** commodity codes, **EU TAXUD prohibited stop-words**, and **consignee/consignor** address completeness.
+**EU Customs ICS2 Release 3 ENS XML Gate** — Prevent EU ICS2 Release 3 customs holds before cargo loads. Validates ENS XML, EU EORI identifiers, 6-digit WCO HS codes, consignee completeness, and prohibited stop-word descriptions.
 
-## Features
+## Why This Exists
 
-- **Zero Third-Party Runtime Dependencies**: Pure Python 3.11+ standard library (`dependencies = []`).
-- **XXE-Safe ENS XML Parser**: Rejects `<!DOCTYPE` / `<!ENTITY` constructs before parsing ICS2 Release 3 XML (`CC315A`, `IE3F10`..`IE3F43`, `ENS`).
-- **EORI Validation**: Enforces EU EORI format (`^[A-Z]{2}[A-Z0-9]{1,15}$`) and valid EU-27/XI/EEA/partner ISO 3166-1 alpha-2 prefixes.
-- **6-Digit HS Code Gate**: Validates `^\d{6}$`, chapters `01`..`97` (rejecting reserved chapter `77` and dummy codes like `000000` / `999999`).
-- **EU TAXUD Stop-Words Screening**: Rejects vague descriptions (`consolidated`, `various`, `general cargo`, `spare parts`, `samples`, `misc`, `n/a`, etc.).
-- **Consignee & Consignor Completeness**: Verifies name, street, city, postcode, and ISO 3166-1 alpha-2 country code.
-- **CLI (`ics2-ens-xml-gate`)**: `audit`, `validate`, `inspect`, `rules`, `eori`, `hs`, `selftest`, `version` with `--json`.
-- **MCP 2026-07-28 Stdio Server (`ics2-ens-xml-gate-mcp`)**: JSON-RPC 2.0 over stdio with 4 MiB frame guard and 6 domain tools.
+Freight forwarders and ocean/air carriers receive Do-Not-Load or referral holds under EU ICS2 Release 3 when ENS XML goods descriptions use vague stop-words like 'general cargo' or carry invalid EORI/HS6 codes. Pre-loading rejections delay entire containers.
 
-## Quickstart
+## Quickstart & Verified Examples
+
+Install editable or from source in Python 3.11+:
 
 ```bash
-ics2-ens-xml-gate selftest --json
-ics2-ens-xml-gate audit path/to/ens.xml --json
-ics2-ens-xml-gate inspect path/to/ens.xml --json
-ics2-ens-xml-gate rules --json
-ics2-ens-xml-gate-mcp
+pip install -e .
+ics2-gate selftest --json
+python examples/quickstart.py
 ```
 
-## Development & Verification
+Key capabilities:
 
-```bash
-PYTHONPATH=src pytest -W error
-ruff check .
-mypy --strict src
-```
+- **Zero Runtime Python Dependencies:** Runs on Python `>=3.11` standard library.
+- **Deterministic Validation:** Repeatable pass/fail outputs suited for CI/CD gates and pre-flight audits.
+- **MCP Server (`ics2-gate-mcp`):** Exposes deterministic validation tools over stdio MCP.
+
+## Technical Architecture & Specialist Reference
+
+See [docs/spec.md](docs/spec.md) for the full technical specification, schema rules, and exit codes.
+
+- `src/ics2_gate/__init__.py`: Public Python API (16 exported symbols).
+- `src/ics2_gate/cli.py`: CLI entrypoint supporting `inspect, rules, eori, hs, selftest, version` subcommands.
+- `src/ics2_gate/mcp_server.py`: Stdio MCP server entrypoint (`ics2-gate-mcp`).
+- `examples/quickstart.py`: Runnable end-to-end verification script.
+- `tests/`: Unit, integration, property, and mutation/fuzz test suites.
+
+## When NOT to Use
+
+- **Not an EU STI/ICS2 Gateway Client:** Validates ENS XML locally; it does not transmit declarations to EU Member State customs portals.
+- **Not a Live EORI/TARIC Registry:** Checks EORI syntax and HS6 structure offline without querying European Commission web services.
+- **Not a Customs Brokerage ERP:** Built for pre-flight CI/CD and integration gating.
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/

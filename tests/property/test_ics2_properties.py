@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from ics2_ens_xml_gate import (
+from ics2_gate import (
     PROHIBITED_STOPWORDS,
     check_goods_description,
     validate_eori,
     validate_hs6,
 )
-from ics2_ens_xml_gate.eori import EU_EORI_PREFIXES
+from ics2_gate.eori import EU_EORI_PREFIXES
 
 
 def test_property_all_eu_prefixes_accept_valid_alnum_suffix() -> None:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from conftest import VALID_ENS_XML
 
-from ics2_ens_xml_gate import Ics2EnsValidator
+from ics2_gate import Ics2EnsValidator
 
 
 @pytest.mark.parametrize(

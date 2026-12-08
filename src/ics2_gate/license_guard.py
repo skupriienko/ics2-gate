@@ -1,4 +1,4 @@
-"""Dual-contour license guard for ics2-ens-xml-gate (Apache-2.0 / Commercial)."""
+"""Dual-contour license guard for ics2-gate (Apache-2.0 / Commercial)."""
 
 from __future__ import annotations
 
