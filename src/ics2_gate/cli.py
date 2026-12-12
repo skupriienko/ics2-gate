@@ -15,7 +15,7 @@ from .models import ICS2_RULES, ValidationReport
 from .stopwords import check_goods_description
 from .validator import Ics2EnsValidator
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 _SELFTEST_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ENS>
