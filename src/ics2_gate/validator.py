@@ -95,7 +95,7 @@ class Ics2EnsValidator:
             )
 
         try:
-            root = ET.fromstring(text)  # noqa: S314
+            root = ET.fromstring(text)  # noqa: S314  # nosec B314
         except ET.ParseError as exc:
             return ValidationReport(
                 valid=False,
@@ -121,11 +121,7 @@ class Ics2EnsValidator:
             )
 
         # Validate declarant / carrier / representative EORI
-        eori_nodes = [
-            node
-            for node in root.iter()
-            if _local(node.tag) in {"identificationNumber", "EORI", "eori"}
-        ]
+        eori_nodes = [node for node in root.iter() if _local(node.tag) in {"identificationNumber", "EORI", "eori"}]
         if not eori_nodes:
             issues.append(
                 ValidationIssue(
@@ -184,11 +180,7 @@ class Ics2EnsValidator:
             self._check_party(cons, ("consignor", "Consignor"), c_loc, "CONSIGNOR_INCOMPLETE", issues)
             self._check_party(cons, ("consignee", "Consignee"), c_loc, "CONSIGNEE_INCOMPLETE", issues)
 
-            items = [
-                node
-                for node in cons.iter()
-                if _local(node.tag) in {"goodsItem", "GoodsItem"}
-            ]
+            items = [node for node in cons.iter() if _local(node.tag) in {"goodsItem", "GoodsItem"}]
             if not items:
                 issues.append(
                     ValidationIssue(
@@ -282,7 +274,7 @@ class Ics2EnsValidator:
         if _XXE_RE.search(text):
             return {"valid_xml": False, "error": "DOCTYPE/ENTITY declarations are forbidden."}
         try:
-            root = ET.fromstring(text)  # noqa: S314
+            root = ET.fromstring(text)  # noqa: S314  # nosec B314
         except ET.ParseError as exc:
             return {"valid_xml": False, "error": str(exc)}
 
@@ -295,8 +287,7 @@ class Ics2EnsValidator:
         hs_codes = [
             (node.text or "").strip()
             for node in root.iter()
-            if _local(node.tag) in {"harmonizedSystemSubHeadingCode", "HSCode", "hsCode"}
-            and (node.text or "").strip()
+            if _local(node.tag) in {"harmonizedSystemSubHeadingCode", "HSCode", "hsCode"} and (node.text or "").strip()
         ]
         goods_count = sum(1 for node in root.iter() if _local(node.tag) in {"goodsItem", "GoodsItem"})
         return {
