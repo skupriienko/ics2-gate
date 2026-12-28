@@ -2,104 +2,131 @@
 
 ## Executive Summary
 
-Teams implementing **EU ICS2 Customs Pre-Arrival Security** typically choose between three classes of tooling: heavyweight enterprise SaaS platforms, general-purpose schema validators, or brittle ad-hoc scripts. `ics2-gate` occupies the **local-first, deterministic CI/CD compliance gate** niche—delivering fast, offline, zero-daemon verification with machine-readable findings and predictable exit codes.
+**EU Import Control System 2 (ICS2) Release 3** extends advance cargo security and safety Entry Summary Declaration (ENS) filing across maritime, inland waterways, road, and rail transport. Logistics teams validating ENS XML payloads before submission choose among official JVM/Docker validators (`ISAITB/xml-validator`, `itplr-kosit/validator`), commercial customs SaaS/STI portals, or generic XML schema libraries (`xmlschema`). `ics2-gate` (`v1.0.2`) occupies the **zero-dependency, offline Python pre-flight gate** niche—catching prohibited stop-word descriptions, malformed EU EORI syntax, invalid WCO HS6 codes, and incomplete consignee blocks in milliseconds before data ever leaves the local CI boundary.
 
-## Key Market & Ecosystem Findings (Cited)
+## Key Research & Ecosystem Findings (Cited)
 
-1. **Primary Standard Rigor:** Modern compliance workflows anchor directly to authoritative specifications such as **EU ICS2 Customs Pre-Arrival Security** (<https://taxation-customs.ec.europa.eu/customs-4/customs-security/import-control-system-2-ics2-0_en>) rather than informal spreadsheets or tribal knowledge.
-2. **Shift-Left CI/CD Gating:** High-velocity Python and Rust tooling ecosystems (exemplified by `astral-sh/uv` at ~90k+ stars and `astral-sh/ruff` at ~50k+ stars) demonstrate that developers strongly prefer single-step, sub-second local CLI gates over slow cloud dashboards (<https://github.com/astral-sh/uv>, <https://github.com/astral-sh/ruff>).
-3. **Structured Machine Readability:** Automated pipelines and AI coding agents increasingly consume structured JSON and MCP-compatible tool outputs via standards like the Model Context Protocol (`modelcontextprotocol/python-sdk`, `FastMCP`) (<https://github.com/modelcontextprotocol/python-sdk>, <https://gofastmcp.com/>).
-4. **Standardized Open-Source Ergonomics:** High-adoption repositories converge on predictable reader-first documentation (`standard-readme`), concise status badges (`shields.io`), and explicit non-goals ("When NOT to Use") (<https://github.com/standard-readme/standard-readme>, <https://github.com/badges/shields>).
-5. **Reproducible Local Tooling:** Enterprises increasingly adopt hybrid or zero-daemon local validators to avoid vendor lock-in, reduce per-transaction SaaS fees, and keep sensitive compliance payloads inside their own CI boundary.
+1. **EU ICS2 Release 3 Expansion:** The European Commission's ICS2 Release 3 mandates house-level and master-level ENS XML filings containing valid HS6 commodity codes, complete consignee details, and EORI identifiers for maritime, road, and rail cargo (<https://taxation-customs.ec.europa.eu/customs-4/customs-security/import-control-system-2-ics2-0_en>).
+2. **Official EC Interoperability Test Bed (`ISAITB/xml-validator`):** DG DIGIT maintains the open-source XML validator (`isaitb/xml-validator` Docker image) for validating XML against XSD and Schematron rule sets via REST API or CLI (<https://github.com/ISAITB/xml-validator>).
+3. **European Public-Sector Daemon (`itplr-kosit/validator`):** KoSIT's open-source Java XML validator daemon executes complex XSD + Schematron validation rules widely used across European government e-invoicing and customs projects (<https://github.com/itplr-kosit/validator>).
+4. **Syntax vs Business-Rule Split:** Generic W3C XSD validators confirm XML tag nesting but rarely ship ready-to-use ICS2 Release 3 stop-word rejection lists (e.g., blocking `"general cargo"` or `"consolidated"`), which are a leading cause of RFI/Do-Not-Load holds.
+5. **EORI Syntax vs Live EOS Registry Status:** Local syntax checks (country prefix + format) catch typos immediately in CI without external network calls, while active registration verification requires querying the European Commission's online EORI Operational System (EOS).
+6. **Zero-Dependency Local Privacy:** Freight forwarders and importers often restrict uploading commercial invoices and consignee PII to third-party validation SaaS platforms before formal customs filing.
 
-## Competitor Profiles
+## Competitor & Adjacent Ecosystem Profiles
 
-### 1. Enterprise Compliance SaaS Platforms
-- **Strengths:** Full workflow UI, managed partner transmission, legal SLA support, and multi-department RBAC dashboards.
-- **Weaknesses:** High recurring cost, slow procurement/onboarding, cloud data egress requirements, and poor local developer-loop feedback.
+### 1. EC Interoperability Test Bed (`ISAITB/xml-validator`)
+- **Stack:** Java / Docker (`isaitb/xml-validator`), REST API, XSD + Schematron.
+- **Strengths:** Official European Commission open-source validation engine; supports arbitrary XSD and `.sch` Schematron business rules; CI/CD container ready.
+- **Weaknesses:** Requires JVM/Docker runtime and manual mounting/configuration of official ICS2 Release 3 technical packages from national trader portals; does not ship a Python SDK or stdio MCP server.
 
-### 2. General-Purpose Schema Validators (JSON Schema / XSD / OpenAPI tools)
-- **Strengths:** Ubiquitous ecosystem support, mature IDE autocomplete, and language-agnostic specifications.
-- **Weaknesses:** Structural validity alone does not capture domain-specific cross-field invariants, business logic, or regulatory compliance rules for **EU ICS2 Customs Pre-Arrival Security**.
+### 2. KoSIT Validator (`itplr-kosit/validator`)
+- **Stack:** Java XML validation daemon (XSD + Schematron).
+- **Strengths:** Battle-tested across European public-sector compliance pipelines; configurable XML scenarios and detailed HTML/XML validation reports.
+- **Weaknesses:** Heavy Java footprint and scenario configuration; requires external ICS2 XSD/Schematron rule packs rather than zero-config Python pre-flight checks.
 
-### 3. In-House Ad-Hoc Scripts
-- **Strengths:** Zero licensing cost and tailored to one team's immediate edge cases.
-- **Weaknesses:** High maintenance burden, inconsistent error formats, missing negative-case tests, and silent drift when upstream standards evolve.
+### 3. Commercial EU STI / ICS2 Portal Clients
+- **Stack:** Hosted SaaS / enterprise customs brokerage ERPs (e.g., integrated MuleSoft / Apache Camel gateways).
+- **Strengths:** Direct encrypted transmission to EU Member State customs portals, live EOS/TARIC lookups, MRN tracking, and SLA-backed compliance support.
+- **Weaknesses:** Recurring per-filing or per-seat fees, slow procurement, cloud data egress, and slow feedback loops during local developer/ERP integration testing.
 
-## Competitive Comparison Matrix (6+ Dimensions)
+### 4. Generic Python `xmlschema` Library
+- **Stack:** Pure Python W3C XML Schema (XSD) parser and validator.
+- **Strengths:** Flexible programmatic XSD validation integrated cleanly into Python microservices.
+- **Weaknesses:** Structural XSD only—does not bundle EU EORI format validators, WCO HS6 checks, consignee completeness rules, or prohibited ICS2 stop-word descriptions out of the box.
 
-| Dimension | `ics2-gate` | Enterprise SaaS Suite | General Schema Validator | Ad-Hoc Scripts |
-| :--- | :--- | :--- | :--- | :--- |
-| **1. Runtime Footprint** | Local zero-daemon CLI / library | Cloud SaaS / hosted platform | Local CLI / library | Local script |
-| **2. Data Privacy / Egress** | 100% offline, zero egress | Payload uploaded to vendor | 100% offline | 100% offline |
-| **3. Domain Rule Depth** | Targeted **EU ICS2 Customs Pre-Arrival Security** invariants | Broad multi-standard coverage | Structural syntax only | Narrow, brittle rules |
-| **4. CI/CD Automation** | Deterministic JSON & exit codes | API/webhook polling | Exit codes (varies by tool) | Ad-hoc stdout/stderr |
-| **5. Onboarding Speed** | Minutes (local install) | Weeks–months (procurement) | Minutes–hours | Hours–days to write |
-| **6. Total Cost / Licensing** | Open-core / predictable | High per-seat or volume fees | OSS / free | Hidden engineering cost |
-| **7. Audit Reproducibility** | Bit-deterministic findings | Subject to vendor updates | Deterministic | Prone to silent drift |
+## Competitive Comparison Matrix (8 Dimensions)
 
-## When to Choose Competitors Instead
+| Dimension | `ics2-gate` | `ISAITB/xml-validator` | `itplr-kosit/validator` | Commercial STI Portal | Generic `xmlschema` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **1. Runtime Footprint** | Zero deps (Python 3.11+) | Java / Docker | Java daemon | Hosted SaaS / ERP | Python package |
+| **2. Offline Privacy (Zero Egress)** | 100% local | 100% local | 100% local | Cloud upload | 100% local |
+| **3. Stop-Word Goods Check** | Built-in | Via custom `.sch` | Via custom `.sch` | At filing time | None |
+| **4. EU EORI Syntax Check** | Built-in (`eori`) | Via custom XSD/.sch | Via custom XSD/.sch | Live EOS lookup | Manual regex |
+| **5. WCO HS6 Validation** | Built-in (`hs`) | Via custom XSD/.sch | Via custom XSD/.sch | Live TARIC lookup | Manual regex |
+| **6. Full XSD + Schematron Engine** | Focused rule set | Full engine | Full engine | Full engine | XSD only |
+| **7. Direct EU Gateway Filing** | No | No | No | Yes | No |
+| **8. Built-In Stdio MCP Server** | Native (`ics2-gate-mcp`) | None | None | None | None |
 
-- **Choose an Enterprise SaaS platform** if you require managed government/network transmission, legal indemnity SLAs, non-technical web portals, or multi-tenant approval workflows across hundreds of external vendors.
-- **Choose a general-purpose schema validator** if you only need baseline structural syntax checks and already maintain custom cross-field business rules elsewhere.
-- **Choose custom scripts** only for disposable one-off data migrations that will never run inside recurring CI/CD pipelines.
+## When Competitors Are Strictly Superior
 
-## Verified Primary Sources (2024–2026)
+- **Choose `ISAITB/xml-validator` or `itplr-kosit/validator`** when you must validate full official EU Member State XSD + Schematron `.sch` packages verbatim inside a Java/Docker compliance service.
+- **Choose a Commercial EU STI / ICS2 Portal Client** when you need to legally transmit ENS filings to customs authorities, receive Movement Reference Numbers (MRNs), and verify live EORI/TARIC status against EC EOS services.
+- **Choose `xmlschema`** when writing a custom Python parser against arbitrary non-ICS2 W3C XSD schemas.
 
-1. **EU ICS2 Customs Pre-Arrival Security Official Standard / Specification** — <https://taxation-customs.ec.europa.eu/customs-4/customs-security/import-control-system-2-ics2-0_en>
-2. **`astral-sh/uv`** (Rust+Python hybrid CLI archetype) — <https://github.com/astral-sh/uv>
-3. **`astral-sh/ruff`** (Fast local CI linter archetype) — <https://github.com/astral-sh/ruff>
-4. **`modelcontextprotocol/python-sdk`** (Official MCP SDK) — <https://github.com/modelcontextprotocol/python-sdk>
-5. **`FastMCP`** (Python MCP ecosystem) — <https://gofastmcp.com/>
-6. **`standard-readme/standard-readme`** (README structural standard) — <https://github.com/standard-readme/standard-readme>
-7. **`badges/shields`** (Status badge specification) — <https://github.com/badges/shields>
+## Architectural Deep-Dive: Why Pre-Flight Gating Cuts Customs Holds
 
-## Related Documentation
+Ocean and air carriers increasingly enforce automated pre-loading risk screening under ICS2 Release 3. Rejections triggered *after* EDI/XML transmission cause container rollovers, demurrage fees, and manual RFI cycles. Placing `ics2-gate` inside ERP export CI/CD pipelines catches the highest-frequency defects—vague stop-word descriptions, missing consignee fields, malformed EORI syntax, and invalid HS6 codes—in milliseconds before any network filing occurs.
 
-- [README.md](../README.md) — Overview, Quickstart, and CLI reference
-- [ARCHITECTURE.md](ARCHITECTURE.md) — System topology, invariants, and AIAG-VDA FMEA
+## Threat Model & Non-Goals
 
-## Adoption & Migration Checklist
+- **In Scope:** Pre-flight ENS XML structural checks, EU EORI syntax errors, invalid WCO HS6 codes, incomplete consignee records, and prohibited stop-word descriptions (`"general cargo"`).
+- **Out of Scope:** Legal filing transmission to EU STI gateways, live EC EOS/TARIC web-service queries, customs duty calculation, and full customs brokerage ERP workflows.
 
-1. Run the CLI in audit/report-only mode inside CI to establish a clean baseline.
-2. Review any findings against the authoritative upstream specification and internal policy.
-3. Enable strict non-zero exit codes in pull-request gates to prevent regressions.
-4. Pair JSON findings with downstream dashboards, PR comments, or automated ticketing.
-5. Re-validate fixtures whenever the upstream standard publishes a new minor or major revision.
+## Adoption & Integration Checklist
+
+1. Install `ics2-gate` (`pip install -e .`, zero runtime dependencies, Python `>=3.11`).
+2. Run `ics2-gate selftest --json` and `python examples/quickstart.py` to confirm clean local operation.
+3. Validate individual identifiers during ERP unit tests via `ics2-gate eori <ID>` and `ics2-gate hs <CODE>`.
+4. Gate generated ENS XML fixtures in CI using `ics2-gate inspect <file.xml>`.
+5. Register `ics2-gate-mcp` for AI logistics agents that draft or audit shipping manifests.
+6. Pair local pre-flight checks with `ISAITB/xml-validator` (full XSD/Schematron) and your licensed EU STI portal for final transmission.
+
+## Frequently Asked Architectural Questions
+
+- **Does `ics2-gate` transmit ENS declarations to EU customs?** No. It validates locally and offline; licensed STI gateways handle transmission and MRN receipt.
+- **Does `ics2-gate` check whether an EORI is currently active in EOS?** No. It verifies Member State prefix and syntax offline without querying European Commission web services.
+- **Why zero runtime dependencies?** Freight-forwarding CI environments and air-gapped sandboxes benefit from pure Python `>=3.11` stdlib execution with zero JVM/Docker overhead.
+- **Can AI agents call `ics2-gate` directly?** Yes, via `ics2-gate-mcp` over stdio JSON-RPC 2.0.
+- **Which Python versions are supported?** Python `3.11`, `3.12`, and `3.13` with strict `mypy --strict` typing.
 
 ## Evidence Notes & Methodology
 
-- Star counts and repository statuses reflect verified 2025–2026 public ecosystem observations.
-- All comparisons focus on publicly documented architectural trade-offs and local CI/CD ergonomics.
-- No speculative benchmarks or unverified vendor pricing figures are claimed.
-- Direct links to primary specifications are included so engineers can independently audit every requirement.
+- Regulatory scope reflects European Commission ICS2 Release 3 documentation (maritime, inland waterways, road, rail).
+- Open-source validator comparisons reference the official `ISAITB/xml-validator` and `itplr-kosit/validator` repositories.
+- No speculative rejection rates, demurrage estimates, or vendor pricing figures are claimed.
 
-## Future Watchlist
+## ICS2 Release 3 Filing Levels & Data Elements
 
-- **Upstream Specification Updates:** Track minor/major version changes and schema deprecations.
-- **MCP Tool Ecosystem:** Monitor standardization of structured JSON-RPC 2.0 tool schemas for compliance gates.
-- **Supply-Chain Attestation:** Integrate SBOM/OpenVEX and reproducible build digests as standard CI artifacts.
-- **Zero-Toolchain Packaging:** Continue preferring standalone binaries and `abi3` wheels for frictionless adoption.
-- **Hybrid Retrieval:** Where documentation search accompanies rule validation, pair lexical BM25/FTS5 with semantic indexing.
+- **Master-Level ENS (F14/F16/F17):** Submitted by ocean/air/road/rail carriers covering high-level transport contract and container routing.
+- **House-Level ENS (F10/F11/F12/F13):** Submitted by freight forwarders or NVOCCs detailing actual buyer, seller, consignee, HS6 commodity codes, and granular goods descriptions.
+- **Multiple Filing:** Release 3 permits carriers and house-level forwarders to submit separate linked ENS XML messages sharing a common transport document reference.
+- **Acceptable vs Prohibited Descriptions:** `"Hydraulic steel valves, HS 848180"` passes stop-word screening; vague labels such as `"general cargo"`, `"parts"`, `"accessories"`, or `"consolidated"` trigger RFI/Do-Not-Load risk.
+- **EORI Structure:** Two-letter EU Member State ISO prefix followed by up to 15 alphanumeric characters; offline syntax validation catches typos before online EOS queries.
 
-## Detailed Evaluation Rubric
-- **Correctness:** Rule outputs map directly to clauses in the authoritative specification.
-- **Determinism:** Running the validator twice on identical inputs yields byte-identical JSON.
-- **Fail-Closed Safety:** Ambiguous or missing mandatory fields never silently pass.
-- **Zero-Daemon Portability:** Executes identically on Linux, macOS, and Windows CI runners.
-- **Low Cognitive Load:** Findings include rule IDs, concise explanations, and exact fix paths.
-- **Auditability:** Findings can be archived alongside CI build artifacts for compliance reviews.
-- **No Lock-In:** Open standards and local execution avoid proprietary vendor data formats.
-- **Fast Feedback:** Sub-second checks run inside pre-commit hooks as well as pull requests.
-- **Graceful Degradation:** Clear exit codes allow scripts to distinguish syntax errors from policy failures.
-- **Schema Evolution:** Version checks explicitly alert teams when upstream specs introduce breaking changes.
-- **Security Hygiene:** Input parsing avoids shell interpolation and bounds payload memory usage.
-- **Ecosystem Compatibility:** Works cleanly alongside standard linters, formatters, and test runners.
-- **Maintainability:** Modular rule definitions keep updates isolated when standards evolve.
-- **Documentation Parity:** README examples, CLI flags, and MCP tool schemas remain synchronized.
-- **Human + Agent Usability:** Output is readable in terminals and parseable by LLM agents.
-- **Privacy Preservation:** Sensitive regulatory or financial payloads never leave the local machine.
-- **Zero Telemetry:** No analytics pings, tracking headers, or hidden outbound HTTP calls.
-- **License Clarity:** Explicit OSS/open-core licensing simplifies internal legal review.
-- **Test Coverage:** Positive, negative, and boundary fixtures verify every enforced invariant.
-- **Extensibility:** Teams can layer organization-specific policy checks on top of baseline rules.
+## Common Pre-Loading Hold Scenarios Prevented
+
+1. **Vague Goods Description Hold:** Stop-word filter catches non-specific descriptions before vessel manifest lock.
+2. **Truncated HS Code Hold:** Rejects 4-digit or alphanumeric commodity codes when WCO HS6 requires 6 numeric digits.
+3. **Invalid EORI Typo Hold:** Catches transposed country prefixes or illegal characters in declarant/consignee IDs.
+4. **Missing Consignee Street/Country:** Flags incomplete consignee blocks before EDI/XML transmission.
+5. **House/Master Mismatch:** Structural checks catch missing required XML parent/child elements early in ERP tests.
+
+## Research Limitations & Future Work
+
+- **Live EC EOS Integration:** Optional online adapters can verify whether a syntactically valid EORI is actively registered and unrevoked.
+- **TARIC 10-Digit Extensions:** Extending offline checks from 6-digit WCO HS6 to EU 8-digit CN / 10-digit TARIC nomenclature where national customs require deeper granularity.
+- **Official `.sch` Schematron Bundle Sync:** Automating comparison against newly published national customs authority ICS2 Release 3 Schematron packages.
+- **ICS2 Release 3 Mode Profiles:** Dedicated CLI presets for maritime containerized, air express, road, and rail filing subsets.
+
+## Ecosystem Comparison Notes
+
+- **`ISAITB/xml-validator`** excels when an organization already runs Docker/Java microservices and maintains official XSD + Schematron `.sch` packs.
+- **`itplr-kosit/validator`** fits European government and enterprise back-offices standardized on JVM validation daemons.
+- **Commercial STI Portals** remain mandatory for legal filing, MRN receipt, and live EOS/TARIC verification.
+- **`ics2-gate`** complements all three as the zero-dependency Python developer/CI pre-flight gate.
+
+## Verified Primary Sources (2024–2026)
+
+1. **European Commission — Import Control System 2 (ICS2)** — <https://taxation-customs.ec.europa.eu/customs-4/customs-security/import-control-system-2-ics2-0_en>
+2. **`ISAITB/xml-validator`** (Official EC Interoperability Test Bed XML Validator) — <https://github.com/ISAITB/xml-validator>
+3. **`itplr-kosit/validator`** (KoSIT open-source XML/Schematron validator daemon) — <https://github.com/itplr-kosit/validator>
+4. **European Commission — EORI System Overview** — <https://taxation-customs.ec.europa.eu/customs-4/customs-procedures-import-and-export-0/customs-procedures/economic-operators-registration-and-identification-number-eori_en>
+5. **World Customs Organization (WCO) — Harmonized System (HS)** — <https://www.wcoomd.org/en/topics/nomenclature/overview.aspx>
+6. **Python `xmlschema` Library** — <https://github.com/sissaschool/xmlschema>
+
+## Related Documentation
+
+- [README.md](../README.md) — Overview, Quickstart, CLI, and license information
+- [ARCHITECTURE.md](ARCHITECTURE.md) — System topology, CLI surface, and AIAG-VDA FMEA
+- [spec.md](spec.md) — Technical specification, schema rules, and exit codes
