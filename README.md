@@ -6,11 +6,13 @@
 
 **EU Customs ICS2 Release 3 ENS XML Gate** — Prevent EU ICS2 Release 3 customs holds before cargo loads. Validates ENS XML, EU EORI identifiers, 6-digit WCO HS codes, consignee completeness, and prohibited stop-word descriptions.
 
-## Why This Exists
+## The Problem: EU ICS2 Release 3 Customs Holds
 
 Freight forwarders and ocean/air carriers receive Do-Not-Load or referral holds under EU ICS2 Release 3 when ENS XML goods descriptions use vague stop-words like 'general cargo' or carry invalid EORI/HS6 codes. Pre-loading rejections delay entire containers.
 
-## Quickstart & Verified Examples
+## Quickstart
+
+Verified examples:
 
 Install editable or from source in Python 3.11+:
 
@@ -26,6 +28,17 @@ Key capabilities:
 - **Deterministic Validation:** Repeatable pass/fail outputs suited for CI/CD gates and pre-flight audits.
 - **MCP Server (`ics2-gate-mcp`):** Exposes deterministic validation tools over stdio MCP.
 
+## Competitive Comparison Matrix
+
+| Capability | `ics2-gate` | EU STI Portal Client | Generic XML Validator |
+| :--- | :--- | :--- | :--- |
+| Runtime dependencies | `0` (pure stdlib) | SaaS / heavy | Varies |
+| Offline EORI + HS6 checks | Built-in | Online only | None |
+| Stop-word goods check | Built-in | At filing | None |
+| Stdio MCP server | `ics2-gate-mcp` | None | None |
+| **6. Offline Privacy** | 100% local | Cloud upload | Cloud upload |
+
+See [Architecture](docs/ARCHITECTURE.md) and [Competitive Research](docs/COMPETITIVE_RESEARCH.md).
 ## Technical Architecture & Specialist Reference
 
 See [docs/spec.md](docs/spec.md) for the full technical specification, schema rules, and exit codes.
